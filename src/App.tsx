@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
 import { TEA_MENU } from './data/teapot-content';
 import type { HttpStatusTea } from './data/teapot-content';
 import { useGlitchTitle } from './hooks/useGlitchTitle';
@@ -23,6 +23,7 @@ import { ShareCard } from './components/ShareCard';
 import { PostmanPanel } from './components/PostmanPanel';
 import { ComplianceDashboard } from './components/ComplianceDashboard';
 import { Changelog } from './components/Changelog';
+import { ErrorBoundary } from './components/ErrorBoundary';
 
 /* === Main App — orchestrates all features and wires interactions === */
 
@@ -44,6 +45,14 @@ export default function App() {
   const { playKettleWhistle, playPour, playClink, playBuzzer, playAchievement } = useSoundEffects();
   const { unlocked, latestUnlock, unlock, isUnlocked } = useAchievements();
   const { fireTeaConfetti, fireRageConfetti, fireAchievementConfetti } = useConfetti();
+  const timersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
+
+  useEffect(() => {
+    return () => {
+      timersRef.current.forEach((id) => clearTimeout(id));
+      timersRef.current = [];
+    };
+  }, []);
 
   /* === Sound wrapper — only play if enabled === */
   const sound = useCallback((fn: () => void) => {
@@ -59,7 +68,7 @@ export default function App() {
     sound(playKettleWhistle);
 
     /* Delayed sound/effects for rejection */
-    setTimeout(() => {
+    const tid = setTimeout(() => {
       sound(playBuzzer);
 
       /* Achievement: first refusal */
@@ -83,6 +92,7 @@ export default function App() {
         fireAchievementConfetti();
       }
     }, 280 * 10 + 100); /* after brew log completes */
+    timersRef.current.push(tid);
 
     setRequest('');
   }
@@ -94,17 +104,19 @@ export default function App() {
     if (result?.forbidden) {
       /* Forbidden teas trigger coffee rejection flow */
       sound(playKettleWhistle);
-      setTimeout(() => sound(playBuzzer), 280 * 10 + 100);
+      const tid = setTimeout(() => sound(playBuzzer), 280 * 10 + 100);
+      timersRef.current.push(tid);
     } else {
       /* Real tea brew */
       sound(playKettleWhistle);
       sound(playPour);
 
       /* Confetti + clink when done */
-      setTimeout(() => {
+      const tid = setTimeout(() => {
         sound(playClink);
         fireTeaConfetti();
       }, 3000);
+      timersRef.current.push(tid);
     }
   }
 
@@ -190,6 +202,7 @@ export default function App() {
   }
 
   return (
+    <ErrorBoundary>
     <div className={`teapot-app ${screenShake ? 'teapot-app--screen-shake' : ''}`}>
       {/* CRT overlays */}
       <div className="scanline-overlay" aria-hidden="true" />
@@ -199,7 +212,7 @@ export default function App() {
       {/* Achievement toast — fixed position */}
       <AchievementToast achievement={latestUnlock} />
 
-      <main className="teapot-container">
+      <main id="main-content" className="teapot-container">
         {/* Header */}
         <header className="teapot-header">
           <div className="teapot-header__protocol">
@@ -233,6 +246,7 @@ export default function App() {
             className="sound-toggle"
             onClick={() => setSoundEnabled(!soundEnabled)}
             aria-label={soundEnabled ? 'Mute sounds' : 'Enable sounds'}
+            aria-pressed={soundEnabled}
             title={soundEnabled ? 'Mute sounds' : 'Enable sounds'}
           >
             {soundEnabled ? '🔊' : '🔇'} SOUND: {soundEnabled ? 'ON' : 'OFF'}
@@ -327,5 +341,6 @@ export default function App() {
         </footer>
       </main>
     </div>
+    </ErrorBoundary>
   );
 }

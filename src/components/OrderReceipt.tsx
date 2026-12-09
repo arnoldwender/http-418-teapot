@@ -1,4 +1,4 @@
-import { useRef, useEffect } from 'react';
+import { useRef, useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import type { ReceiptItem } from '../data/teapot-content';
 
@@ -24,6 +24,7 @@ function getItemSymbol(type: ReceiptItem['type']): string {
 
 export function OrderReceipt({ items, totalRefusals, totalBrews }: OrderReceiptProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
+  const [sessionId] = useState(() => Date.now().toString(36).toUpperCase().slice(-6));
 
   /* Auto-scroll to top when new items arrive */
   useEffect(() => {
@@ -40,7 +41,7 @@ export function OrderReceipt({ items, totalRefusals, totalBrews }: OrderReceiptP
         <div className="receipt__logo">THE TEAPOT CAFE</div>
         <div className="receipt__tagline">EST. 1998 — RFC 2324 COMPLIANT</div>
         <div className="receipt__divider">{'═'.repeat(36)}</div>
-        <div className="receipt__session">SESSION #{Date.now().toString(36).toUpperCase().slice(-6)}</div>
+        <div className="receipt__session">SESSION #{sessionId}</div>
       </div>
 
       <div className="receipt__body" ref={scrollRef}>

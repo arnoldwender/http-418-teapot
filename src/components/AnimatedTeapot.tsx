@@ -132,6 +132,7 @@ export function AnimatedTeapot({ reaction, color, pattern }: AnimatedTeapotProps
           className="animated-teapot__svg"
           width="140"
           height="120"
+          aria-hidden="true"
           style={{ filter: `drop-shadow(0 0 12px ${color}44)` }}
         >
           {/* Lid */}

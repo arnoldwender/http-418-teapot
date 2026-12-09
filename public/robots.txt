@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://http-418-teapot.netlify.app/sitemap.xml

@@ -108,22 +108,27 @@ export function HttpStatusTeaMenu({ onSelect, onViewStatus }: HttpStatusTeaMenuP
 
       <div className="http-menu__grid">
         {HTTP_STATUS_TEAS.map((tea) => (
-          <motion.button
+          <motion.div
             key={tea.code}
             className={`http-menu__card ${expanded === tea.code ? 'http-menu__card--expanded' : ''}`}
-            onClick={() => {
-              setExpanded(expanded === tea.code ? null : tea.code);
-              onViewStatus(tea.code);
-            }}
             whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.98 }}
             layout
           >
-            <div className="http-menu__card-header">
-              <span className="http-menu__code">{tea.code}</span>
-              <span className="http-menu__status-text">{tea.statusText}</span>
-            </div>
-            <div className="http-menu__tea-name">{tea.tea}</div>
+            <button
+              type="button"
+              className="http-menu__card-toggle"
+              aria-expanded={expanded === tea.code}
+              onClick={() => {
+                setExpanded(expanded === tea.code ? null : tea.code);
+                onViewStatus(tea.code);
+              }}
+            >
+              <div className="http-menu__card-header">
+                <span className="http-menu__code">{tea.code}</span>
+                <span className="http-menu__status-text">{tea.statusText}</span>
+              </div>
+              <div className="http-menu__tea-name">{tea.tea}</div>
+            </button>
 
             <AnimatePresence>
               {expanded === tea.code && (
@@ -142,13 +147,11 @@ export function HttpStatusTeaMenu({ onSelect, onViewStatus }: HttpStatusTeaMenuP
                   </div>
                   {tea.animation !== 'unavailable' && tea.animation !== 'empty' && (
                     <motion.button
+                      type="button"
                       className="http-menu__brew-btn"
                       whileHover={{ scale: 1.05 }}
                       whileTap={{ scale: 0.95 }}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onSelect(tea);
-                      }}
+                      onClick={() => onSelect(tea)}
                     >
                       BREW THIS TEA
                     </motion.button>
@@ -156,7 +159,7 @@ export function HttpStatusTeaMenu({ onSelect, onViewStatus }: HttpStatusTeaMenuP
                 </motion.div>
               )}
             </AnimatePresence>
-          </motion.button>
+          </motion.div>
         ))}
       </div>
     </section>

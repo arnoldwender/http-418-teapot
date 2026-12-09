@@ -11,6 +11,9 @@ export function useSoundEffects() {
     if (!ctxRef.current) {
       ctxRef.current = new AudioContext();
     }
+    if (ctxRef.current.state === 'suspended') {
+      void ctxRef.current.resume();
+    }
     return ctxRef.current;
   }, []);
 

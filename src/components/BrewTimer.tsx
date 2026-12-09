@@ -27,7 +27,7 @@ export function BrewTimer({ progress, teaName, isActive }: BrewTimerProps) {
       exit={{ opacity: 0, scale: 0.8 }}
     >
       <div className="brew-timer__ring-container">
-        <svg width={size} height={size} className="brew-timer__ring">
+        <svg width={size} height={size} className="brew-timer__ring" aria-hidden="true">
           {/* Background ring */}
           <circle
             cx={size / 2}
