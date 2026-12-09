@@ -137,6 +137,7 @@ const PRO_FEATURES = [
 export function Changelog() {
   const [expandedVersion, setExpandedVersion] = useState<string | null>('4.1.8');
   const [showPro, setShowPro] = useState(false);
+  const [proNotice, setProNotice] = useState<string | null>(null);
 
   return (
     <section className="changelog" aria-label="Changelog and Pro Tier">
@@ -232,11 +233,16 @@ export function Changelog() {
                   whileTap={{ scale: 0.97 }}
                   onClick={(e) => {
                     e.stopPropagation();
-                    alert('Error 418: Cannot process payment. I am a teapot.');
+                    setProNotice('Error 418: Cannot process payment. I am a teapot.');
                   }}
                 >
                   UPGRADE TO PRO
                 </motion.button>
+                {proNotice && (
+                  <div className="pro-tier__disclaimer" role="status" aria-live="polite">
+                    {proNotice}
+                  </div>
+                )}
                 <div className="pro-tier__disclaimer">
                   * Payment processed in HTTP Credits. No refunds on brewed tea.
                 </div>

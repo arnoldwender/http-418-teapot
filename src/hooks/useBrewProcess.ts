@@ -1,4 +1,4 @@
-import { useState, useCallback, useRef } from 'react';
+import { useState, useCallback, useRef, useEffect } from 'react';
 import { BREW_LOG, randomRefusal, randomEspressoRefusal, SUDO_RESPONSE, generatePrice } from '../data/teapot-content';
 import type { TeaItem, ReceiptItem } from '../data/teapot-content';
 
@@ -23,6 +23,16 @@ export function useBrewProcess() {
   const [brewedTeas, setBrewedTeas] = useState<Set<string>>(new Set());
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const brewTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const timeoutsRef = useRef<ReturnType<typeof setTimeout>[]>([]);
+
+  useEffect(() => {
+    return () => {
+      if (intervalRef.current) clearInterval(intervalRef.current);
+      if (brewTimerRef.current) clearInterval(brewTimerRef.current);
+      timeoutsRef.current.forEach((id) => clearTimeout(id));
+      timeoutsRef.current = [];
+    };
+  }, []);
 
   /* Add item to receipt tape */
   const addReceipt = useCallback((type: ReceiptItem['type'], name: string) => {
@@ -69,7 +79,8 @@ export function useBrewProcess() {
           setRefusal(randomEspressoRefusal());
           setIsEspressoRage(true);
           setScreenShake(true);
-          setTimeout(() => setScreenShake(false), 600);
+          const shakeTid = setTimeout(() => setScreenShake(false), 600);
+          timeoutsRef.current.push(shakeTid);
         } else {
           setRefusal(randomRefusal());
         }
@@ -80,11 +91,12 @@ export function useBrewProcess() {
         setPhase('rejected');
         addReceipt('coffee-refused', inputText || 'BREW /coffee');
 
-        setTimeout(() => {
+        const idleTid = setTimeout(() => {
           setSteaming(false);
           setTeapotReaction('idle');
           setIsEspressoRage(false);
         }, 3000);
+        timeoutsRef.current.push(idleTid);
       }
     }, 280);
 
@@ -124,7 +136,8 @@ export function useBrewProcess() {
           return next;
         });
         addReceipt('tea-brewed', tea.name);
-        setTimeout(() => setTeapotReaction('idle'), 2000);
+        const teaTid = setTimeout(() => setTeapotReaction('idle'), 2000);
+        timeoutsRef.current.push(teaTid);
       }
     }, 50);
 

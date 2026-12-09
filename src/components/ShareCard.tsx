@@ -1,8 +1,7 @@
-import { useRef, useCallback, useState } from 'react';
+import { useRef, useCallback, useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import html2canvas from 'html2canvas';
 
-/* === Share Card — "My Teapot Session" exportable image === */
+/* === Share Card — "My Teapot Session" exportable image (dynamic html2canvas) === */
 
 interface ShareCardProps {
   totalRefusals: number;
@@ -14,29 +13,38 @@ interface ShareCardProps {
 
 export function ShareCard({ totalRefusals, totalBrews, achievementCount, teapotColor, onGenerated }: ShareCardProps) {
   const cardRef = useRef<HTMLDivElement>(null);
+  const mountedRef = useRef(true);
   const [isGenerating, setIsGenerating] = useState(false);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
 
   const generateImage = useCallback(async () => {
     if (!cardRef.current || isGenerating) return;
     setIsGenerating(true);
 
     try {
+      const { default: html2canvas } = await import('html2canvas');
+      if (!mountedRef.current || !cardRef.current) return;
       const canvas = await html2canvas(cardRef.current, {
         backgroundColor: '#000000',
         scale: 2,
       });
 
-      /* Create download link */
       const link = document.createElement('a');
       link.download = 'my-teapot-session.png';
       link.href = canvas.toDataURL('image/png');
       link.click();
 
       onGenerated();
-    } catch (err) {
-      console.error('Failed to generate share card:', err);
+    } catch {
+      /* Snapshot failed gracefully without crashing */
     } finally {
-      setIsGenerating(false);
+      if (mountedRef.current) setIsGenerating(false);
     }
   }, [isGenerating, onGenerated]);
 
@@ -44,7 +52,6 @@ export function ShareCard({ totalRefusals, totalBrews, achievementCount, teapotC
     <section className="share-card" aria-label="Share card">
       <h2 className="share-card__heading">MY TEAPOT SESSION</h2>
 
-      {/* The card that gets captured as an image */}
       <div className="share-card__preview" ref={cardRef}>
         <div className="share-card__inner" style={{ borderColor: teapotColor }}>
           <div className="share-card__logo" style={{ color: teapotColor }}>
@@ -54,7 +61,7 @@ export function ShareCard({ totalRefusals, totalBrews, achievementCount, teapotC
 
           <div className="share-card__stats">
             <div className="share-card__stat">
-              <span className="share-card__stat-number" style={{ color: '#ff4444' }}>{totalRefusals}</span>
+              <span className="share-card__stat-number" style={{ color: '#ff5c5c' }}>{totalRefusals}</span>
               <span className="share-card__stat-label">COFFEE REFUSED</span>
             </div>
             <div className="share-card__stat">
@@ -75,6 +82,7 @@ export function ShareCard({ totalRefusals, totalBrews, achievementCount, teapotC
       </div>
 
       <motion.button
+        type="button"
         className="share-card__btn"
         whileHover={{ scale: 1.03 }}
         whileTap={{ scale: 0.97 }}

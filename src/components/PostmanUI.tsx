@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 /* === Postman-Style Request UI — looks like a real HTTP debugging tool === */
@@ -53,6 +53,13 @@ export function PostmanUI({ onSendRequest, processing }: PostmanUIProps) {
   const [hasResponse, setHasResponse] = useState(false);
   const [responseTime, setResponseTime] = useState(0);
   const [brewTime] = useState('3m 42s');
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) clearTimeout(timerRef.current);
+    };
+  }, []);
 
   /* Generate random response time between 18-42ms */
   const generateResponseTime = useCallback(() => {
@@ -66,7 +73,8 @@ export function PostmanUI({ onSendRequest, processing }: PostmanUIProps) {
     onSendRequest();
 
     /* Simulate response delay */
-    setTimeout(() => {
+    if (timerRef.current) clearTimeout(timerRef.current);
+    timerRef.current = setTimeout(() => {
       setHasResponse(true);
       setActiveTab('response');
     }, 800);
@@ -166,6 +174,7 @@ export function PostmanUI({ onSendRequest, processing }: PostmanUIProps) {
         <input
           type="text"
           className="postman__url-input"
+          aria-label="HTCPCP request URL"
           value={url}
           onChange={(e) => setUrl(e.target.value)}
           spellCheck={false}
